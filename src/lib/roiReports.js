@@ -34,11 +34,14 @@ export const reportForClient = (client) => {
 export async function loadReport(token) {
   if (!/^[A-Za-z0-9_-]{16,}$/.test(String(token || ''))) return null
   try {
-    const res = await fetch('/reports/' + token + '.json', { cache: 'no-cache' })
+    const res = await fetch(siteUrl('reports/' + token + '.json'), { cache: 'no-cache' })
     if (!res.ok) return null
     const data = await res.json()
     return data && Array.isArray(data.ledger) ? data : null
   } catch { return null }
 }
 
-export const shareUrl = (token) => window.location.origin + '/reports/' + token + '.html'
+// The site lives on a subpath (GitHub Pages: /faa-app/) and routes with a
+// hash (#/roi), so resolve report files against the page's folder, not '/'.
+const siteUrl = (path) => new URL(path, window.location.origin + window.location.pathname).href
+export const shareUrl = (token) => siteUrl('reports/' + token + '.html')
