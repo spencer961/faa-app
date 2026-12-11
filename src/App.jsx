@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import Home from './routes/Home.jsx'
+import Today from './routes/Today.jsx'
 import Onboarding from './routes/Onboarding.jsx'
 import Dashboard from './routes/Dashboard.jsx'
 import SuccessMap from './routes/SuccessMap.jsx'
@@ -9,6 +9,7 @@ import ClientPortal from './routes/ClientPortal.jsx'
 import SuperAdmin from './routes/SuperAdmin.jsx'
 import ContentLibrary from './routes/ContentLibrary.jsx'
 import VendorHub from './routes/VendorHub.jsx'
+import SpendRoi from './routes/SpendRoi.jsx'
 import Login, { Splash } from './routes/Login.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import AppShell from './components/AppShell.jsx'
@@ -24,7 +25,7 @@ export default function App() {
   const isPublic = pathname === '/onboarding'
   const routes = (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<Today />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/success-map" element={<SuccessMap />} />
@@ -35,6 +36,7 @@ export default function App() {
       <Route path="/pulse" element={<Navigate to="/vendor-hub" replace />} />
       <Route path="/content" element={<ContentLibrary />} />
       <Route path="/vendor-hub" element={<VendorHub />} />
+      <Route path="/roi" element={<SpendRoi />} />
       <Route path="/admin" element={<SuperAdmin />} />
     </Routes>
   )

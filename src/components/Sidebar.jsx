@@ -28,10 +28,11 @@ const I = {
 }
 
 const NAV = [
-  { to: '/', label: 'Home', icon: I.home, end: true },
+  { to: '/', label: 'Today', icon: I.home, end: true },
   { to: '/dashboard', label: 'Dashboard', icon: I.dash },
   { to: '/success-map', label: 'Success Map', icon: I.map },
   { to: '/metrics', label: 'Metrics Tracker', icon: I.chart },
+  { to: '/roi', label: 'Spend & ROI', icon: I.chart },
   { to: '/tasks', label: 'To-Do Lists', icon: I.check },
   { to: '/content', label: 'Content', icon: I.play },
   { to: '/vendor-hub', label: 'Client Updates', icon: I.vendor },
