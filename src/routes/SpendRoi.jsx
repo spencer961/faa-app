@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
-import { NAVY, BG, TEXT, MUTED } from '../lib/theme.js'
+import { NAVY, BG, TEXT, MUTED, HBTN } from '../lib/theme.js'
 import { supabase } from '../lib/supabase.js'
 import { getClientMode } from '../lib/clientMode.js'
 import { isArchived } from '../lib/archive.js'
 import { clientColor } from '../lib/clientColor.js'
-import { reportForClient } from '../lib/roiReports.js'
+import { reportForClient, loadReport, shareUrl } from '../lib/roiReports.js'
 
 // ─────────────────────────────────────────────────────────────────────
 // Spend & ROI — a client dashboard. /roi lists every active client as a
@@ -43,6 +43,19 @@ export default function SpendRoi() {
   return clientId ? <ClientRoi id={parseInt(clientId)} /> : <ClientList />
 }
 
+// Fetch a client's report data by token. { loading, data }.
+function useReport(token) {
+  const [state, setState] = useState({ loading: !!token, data: null })
+  useEffect(() => {
+    if (!token) { setState({ loading: false, data: null }); return }
+    let live = true
+    setState({ loading: true, data: null })
+    loadReport(token).then((data) => { if (live) setState({ loading: false, data }) })
+    return () => { live = false }
+  }, [token])
+  return state
+}
+
 function ClientList() {
   const clients = useClients()
   const active = (clients || []).filter((c) => !isArchived(c))
@@ -55,43 +68,59 @@ function ClientList() {
           {clients == null ? 'Loading…' : active.length + ' clients · ' + withReport + ' with a report. Click a client to open its marketing spend and ROI.'}
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))', gap: 14 }}>
-          {active.map((c) => {
-            const r = reportForClient(c)
-            const k = r?.kpis?.find((x) => x.good) || r?.kpis?.[0]
-            return (
-              <Link key={c.id} to={'/roi/' + c.id} style={{ ...card, padding: '16px 18px', textDecoration: 'none', display: 'block', borderTop: '3px solid ' + clientColor(c) }}>
-                <div style={{ fontSize: 15, fontWeight: 600, color: NAVY, marginBottom: 2 }}>{c.name}</div>
-                <div style={{ fontSize: 12, color: MUTED, minHeight: 16 }}>{c.doctor || ''}</div>
-                {r ? (
-                  <div style={{ marginTop: 12 }}>
-                    <div style={{ fontSize: 22, fontWeight: 700, color: k?.good ? '#22543D' : NAVY, lineHeight: 1.2 }}>{k?.value}</div>
-                    <div style={{ fontSize: 12, color: TEXT }}>{k?.label}</div>
-                    <div style={{ fontSize: 11.5, color: MUTED, marginTop: 8 }}>Report as of {fmtDate(r.asOf)}</div>
-                  </div>
-                ) : (
-                  <div style={{ marginTop: 12, fontSize: 12.5, color: MUTED, fontStyle: 'italic' }}>No report yet</div>
-                )}
-              </Link>
-            )
-          })}
+          {active.map((c) => <ClientCard key={c.id} c={c} />)}
         </div>
       </div>
     </div>
   )
 }
 
+function ClientCard({ c }) {
+  const entry = reportForClient(c)
+  const { loading, data: r } = useReport(entry?.token)
+  const k = r?.kpis?.find((x) => x.good) || r?.kpis?.[0]
+  return (
+    <Link to={'/roi/' + c.id} style={{ ...card, padding: '16px 18px', textDecoration: 'none', display: 'block', borderTop: '3px solid ' + clientColor(c) }}>
+      <div style={{ fontSize: 15, fontWeight: 600, color: NAVY, marginBottom: 2 }}>{c.name}</div>
+      <div style={{ fontSize: 12, color: MUTED, minHeight: 16 }}>{c.doctor || ''}</div>
+      {r ? (
+        <div style={{ marginTop: 12 }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: k?.good ? '#22543D' : NAVY, lineHeight: 1.2 }}>{k?.value}</div>
+          <div style={{ fontSize: 12, color: TEXT }}>{k?.label}</div>
+          <div style={{ fontSize: 11.5, color: MUTED, marginTop: 8 }}>Report as of {fmtDate(r.asOf)}</div>
+        </div>
+      ) : (
+        <div style={{ marginTop: 12, fontSize: 12.5, color: MUTED, fontStyle: 'italic' }}>{loading ? 'Loading…' : 'No report yet'}</div>
+      )}
+    </Link>
+  )
+}
+
 function ClientRoi({ id }) {
   const clients = useClients()
   const [filter, setFilter] = useState('all')
+  const [copied, setCopied] = useState(false)
   const mode = getClientMode()
   const c = (clients || []).find((x) => x.id === id)
-  const r = c ? reportForClient(c) : null
+  const entry = c ? reportForClient(c) : null
+  const { loading, data: r } = useReport(entry?.token)
   const back = mode == null ? <Link to="/roi" style={{ fontSize: 13, color: NAVY, textDecoration: 'none', whiteSpace: 'nowrap' }}>← All clients</Link> : null
+  const copy = async () => {
+    const url = shareUrl(entry.token)
+    try { await navigator.clipboard.writeText(url) } catch { window.prompt('Copy this link:', url); return }
+    setCopied(true); setTimeout(() => setCopied(false), 2000)
+  }
+  const shareBtn = r && mode == null ? (
+    <>
+      <a href={shareUrl(entry.token)} target="_blank" rel="noreferrer" style={{ ...HBTN, textDecoration: 'none' }}>Preview client view</a>
+      <button onClick={copy} style={HBTN}>{copied ? 'Link copied' : 'Copy share link'}</button>
+    </>
+  ) : null
   return (
     <div style={{ minHeight: '100vh', background: BG }}>
-      <Header sub={c ? c.name + ' · Spend & ROI' : 'Spend & ROI'} back={back} />
+      <Header sub={c ? c.name + ' · Spend & ROI' : 'Spend & ROI'} back={back} right={shareBtn} />
       <div style={{ maxWidth: 1120, margin: '0 auto', padding: '22px 22px 48px' }}>
-        {clients == null ? <div style={{ ...card, color: MUTED, fontSize: 13 }}>Loading…</div>
+        {clients == null || loading ? <div style={{ ...card, color: MUTED, fontSize: 13 }}>Loading…</div>
           : !c ? <div style={{ ...card, color: MUTED, fontSize: 13 }}>Client not found.</div>
           : !r ? (
             <div style={{ ...card, textAlign: 'center', padding: '48px 20px' }}>

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dr. Jeffrey Burns — Marketing Spend &amp; ROI</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --accent: #2B6CB0;
+      --accent-soft: #EBF4FF;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1A202C;
+      --muted: #4A5568;
+      --success-bg: #C6F6D5;
+      --success-fg: #22543D;
+      --bar-secondary: #90CDF4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 4px solid var(--accent);
+      padding: 28px 24px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    header p {
+      margin: 0;
+      color: #CBD5E0;
+      font-size: 14px;
+    }
+    main {
+      padding: 28px 24px 56px;
+    }
+    section {
+      margin-bottom: 32px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--navy);
+    }
+    .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi .val {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .kpi .val.good { color: var(--success-fg); }
+    .kpi .lbl {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .kpi .det {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      color: var(--navy);
+    }
+    .card .cap {
+      margin: 0 0 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    /* Column chart */
+    .col-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 12px;
+      height: 220px;
+      padding: 24px 8px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .col-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .col-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .col-bar {
+      width: 100%;
+      max-width: 56px;
+      background: #CBD5E0;
+      border-radius: 6px 6px 0 0;
+      transition: opacity 0.15s ease;
+    }
+    .col-bar.highlight { background: var(--accent); }
+    .col-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.25;
+    }
+    /* Grouped columns */
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .grp-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 200px;
+      padding: 24px 12px 8px;
+      border-bottom: 1px solid var(--border);
+      gap: 24px;
+    }
+    .grp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      flex: 1;
+    }
+    .grp-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 100%;
+    }
+    .grp-pair {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+    .grp-bar {
+      width: 44px;
+      border-radius: 6px 6px 0 0;
+    }
+    /* Horizontal bars */
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hbar-row .hbar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-bottom: 5px;
+      gap: 12px;
+    }
+    .hbar-row .hbar-name { font-weight: 600; }
+    .hbar-row .hbar-amt { font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .hbar-track {
+      height: 12px;
+      background: #EDF2F7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hbar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+    .hbar-fill.muted { background: #718096; }
+    .hbar-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    /* Filter & Table */
+    .table-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: inline-flex;
+      background: #EDF2F7;
+      padding: 4px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+    .tabs button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tabs button.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 11px 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    td {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success-fg);
+    }
+    .callout {
+      margin-top: 16px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .callout strong { color: var(--navy); }
+    .tag { display:inline-block; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .tag.tie { background:#BEE3F8; color:#2A4365; }
+    .tag.pt { background:#C6F6D5; color:#22543D; }
+    .tag.ch { background:#E9D8FD; color:#44337A; }
+    .badge.neg { background:#FED7D7; color:#822727; }
+    .badge.mid { background:#FEFCBF; color:#744210; }
+    .mini th, .mini td { padding:9px 10px; font-size:13px; }
+    .mini th { white-space:normal; }
+    .card .table-wrap { border-radius:8px; }
+    .note { font-size:12px; color:var(--muted); margin-top:10px; }
+    @media (max-width: 600px) {
+      header h1 { font-size: 21px; }
+      .grp-bar { width: 30px; }
+      .grp-chart { gap: 10px; padding: 24px 4px 8px; }
+      .col-val { font-size: 11px; }
+      .tabs { flex-wrap: wrap; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Dr. Jeffrey Burns — Marketing Spend &amp; ROI</h1>
+      <p>Dream Smile by Jeffrey S. Burns DDS &nbsp;|&nbsp; New Market, VA &nbsp;|&nbsp; As of December 11, 2026</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>Performance Snapshot</h2>
+      <p class="sub">
+        <span class="tag tie">TIE-reported</span> figures come from The Implant Engine&rsquo;s email reports and recaps.
+        <span class="tag pt">Practice-tracked</span> figures come from Dr. Burns&rsquo; own Metrics Scorecard and ROI by Source sheet.
+        Both views show The Implant Engine (Google &amp; Facebook ads) consistently returning well over 10x, while TV is not yet paying back.
+      </p>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="val">$1.25M</div>
+          <div class="lbl">2025 TIE-Reported Revenue</div>
+          <div class="det">$95,282 spend · 13.08x ROI</div>
+        </div>
+        <div class="kpi" style="border-left-color:#2F855A">
+          <div class="val">$1.34M</div>
+          <div class="lbl">2025 Practice-Tracked Marketing</div>
+          <div class="det">$1,338,597 across 52 weeks</div>
+        </div>
+        <div class="kpi">
+          <div class="val good">17.56x</div>
+          <div class="lbl">2026 YTD TIE-Reported ROI</div>
+          <div class="det">Thru Feb 24 · $258,491 on $14,718</div>
+        </div>
+        <div class="kpi" style="border-left-color:#2F855A">
+          <div class="val good">16–17x</div>
+          <div class="lbl">2026 TIE ROI Mar–Nov (est.)</div>
+          <div class="det">$1.216M revenue at $8,500/mo budget</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Reported TIE ROI by Period</h3>
+          <p class="cap"><span class="tag tie">TIE-reported</span> return on ad spend for every period reported by email.</p>
+          <div class="col-chart" id="roiChart"></div>
+        </div>
+        <div class="card">
+          <h3>TIE-Reported vs. Practice-Tracked Revenue ($K)</h3>
+          <p class="cap">Same periods, measured two ways: The Implant Engine&rsquo;s reports vs. Dr. Burns&rsquo; Metrics Scorecard.</p>
+          <div class="legend">
+            <span><i class="swatch" style="background:#2B6CB0"></i>TIE-Reported ($K)</span>
+            <span><i class="swatch" style="background:#38A169"></i>Practice-Tracked ($K)</span>
+          </div>
+          <div class="grp-chart" id="revChart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Channel ROI by Source</h3>
+          <p class="cap"><span class="tag pt">Practice-tracked</span> · Mar 13 – Nov 20, 2026 (ROI by Source sheet)</p>
+          <div class="table-wrap">
+            <table class="mini">
+              <thead><tr><th>Channel</th><th class="num">Spend</th><th class="num">Tracked Rev.</th><th class="num">ROI</th></tr></thead>
+              <tbody id="channelBody"></tbody>
+            </table>
+          </div>
+          <p class="note">TIE ROI shown on its $8,500/mo budget (in place since Mar 14, 2026). The sheet&rsquo;s 22.6x figure assumes $4K–$6K/mo ($51.5K total).</p>
+        </div>
+        <div class="card">
+          <h3>Documented Spend</h3>
+          <p class="cap">Dollar figures documented in vendor reports and the ROI by Source sheet. WHSV is a monthly rate; other entries are period totals.</p>
+          <div class="hbar-list" id="spendBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="table-head">
+        <div>
+          <h2 style="margin-bottom:2px">Complete Spend &amp; ROI Ledger</h2>
+          <p class="sub" style="margin:0">Filter by source: The Implant Engine&rsquo;s reports, or the practice&rsquo;s own tracking and channel ROI.</p>
+        </div>
+        <div class="tabs" id="filterTabs">
+          <button class="active" data-filter="all">All (14)</button>
+          <button data-filter="tie">TIE-Reported (5)</button>
+          <button data-filter="pt">Practice-Tracked &amp; Channels (9)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Source</th>
+              <th>Channel</th>
+              <th class="num">Spend</th>
+              <th class="num">Revenue</th>
+              <th class="num">ROI</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <strong>Methodology:</strong> The Metrics Scorecard tracks leads, consults, closes and revenue, but not ad spend, so practice-tracked ROI is calculated against TIE&rsquo;s reported spend or its $8,500/mo budget. TIE&rsquo;s budget moved to $8,500/mo on Mar 14, 2026; on that basis its Mar 13 – Nov 20 ROI is <strong>~16–17x</strong>, versus <strong>22.6x</strong> in the ROI by Source sheet, which assumes $4K–$6K/mo. TIE&rsquo;s monthly spend was not itemized in the Apr, Sep and Oct 2026 recaps. Some existing-patient closes are also tagged to Facebook in the scorecard, so FB-tagged revenue can exceed the marketing total in a given month (e.g., Oct 2026). Channel attribution and totals are best reconciled on a consistent $8,500/mo TIE spend basis.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ROI_DATA = [
+      { label: "2025 Full Yr", value: 13.08, display: "13.08x" },
+      { label: "2026 YTD (Feb 24)", value: 17.56, display: "17.56x", highlight: true },
+      { label: "Apr 2026", value: 15.0, display: "15.0x" },
+      { label: "Sep 2026", value: 12.86, display: "12.86x" },
+      { label: "Oct 2026", value: 15.0, display: "15.0x" },
+    ];
+
+    const REV_DATA = [
+      { label: "2025 Full Year", tie: 1246.2, pt: 1338.6 },
+      { label: "2026 YTD Feb", tie: 258.5, pt: 216.0 },
+      { label: "Apr 2026 Ads", tie: 132.0, pt: 137.8 },
+    ];
+
+    const CHANNELS = [
+      { name: "The Implant Engine (PPC)", spend: "$8,500/mo", rev: "~$1,216,000", roi: "~16–17x", cls: "" },
+      { name: "Radio (iHeartMedia)", spend: "$8,500", rev: "—", roi: "5.9x", cls: "" },
+      { name: "Website (Organic / Direct)", spend: "—", rev: "—", roi: "0.94x", cls: "mid" },
+      { name: "TV (WRIC + WHSV)", spend: "$65,800", rev: "$35,000", roi: "-0.47x", cls: "neg" },
+    ];
+
+    const SPEND_BARS = [
+      { label: "TIE Ads — Full Year 2025", value: 95282, display: "$95,282", meta: "TIE-reported · 13.08x ROI", highlight: true },
+      { label: "TV (WRIC + WHSV) — Mar–Nov 2026", value: 65800, display: "$65,800", meta: "Practice-tracked · $35,000 revenue · -0.47x" },
+      { label: "TIE Ads — 2026 YTD (thru Feb 24)", value: 14718, display: "$14,718", meta: "TIE-reported · 17.56x ROI", highlight: true },
+      { label: "WHSV TV & Streaming (Monthly Rate)", value: 10000, display: "~$10,000/mo", meta: "Live since Aug 2026" },
+      { label: "iHeart Radio — 2026 Flights", value: 8340, display: "$8,340", meta: "$5,346 Jul–Sep + $2,994 Black Friday (thru Dec 27)" },
+    ];
+
+    const LEDGER = [
+      { period: "Full Year 2025", src: "tie", channel: "The Implant Engine (PPC)", spend: "$95,282", revenue: "$1,246,225", roi: "13.08x", notes: "2,014 leads (report sent Feb 24, 2026)" },
+      { period: "2026 YTD (thru Feb 24)", src: "tie", channel: "The Implant Engine (PPC)", spend: "$14,718", revenue: "$258,491", roi: "17.56x", notes: "195 leads" },
+      { period: "April 2026", src: "tie", channel: "The Implant Engine (PPC)", spend: "Not itemized", revenue: "$132,000", roi: "15.0x", notes: "$132K closed from ads; $200K+ practice-wide" },
+      { period: "September 2026", src: "tie", channel: "The Implant Engine (PPC)", spend: "Not itemized", revenue: "—", roi: "12.86x", notes: "Office open 11 days; includes one $45K case" },
+      { period: "October 2026", src: "tie", channel: "The Implant Engine (PPC)", spend: "Not itemized", revenue: "—", roi: "15.0x", notes: "15:1 ROI cited in Oct 22 recap" },
+      { period: "Full Year 2025", src: "pt", channel: "Marketing (all weeks)", spend: "$95,282 (TIE)", revenue: "$1,338,597", roi: "14.05x", notes: "1,773 TIE leads; $1,214,730 excl. January" },
+      { period: "2026 YTD (thru wk Feb 19)", src: "pt", channel: "Marketing", spend: "—", revenue: "$215,991", roi: "—", notes: "231 TIE leads" },
+      { period: "April 2026", src: "pt", channel: "FB ads / Marketing", spend: "—", revenue: "$137,842", roi: "—", notes: "$172,842 total marketing (incl. $35K TV); $183,089 practice total" },
+      { period: "September 2026", src: "pt", channel: "FB ads / Radio", spend: "$8,500/mo", revenue: "$98,000", roi: "9.6x–11.5x", notes: "$82,000 FB ads + $16,000 radio" },
+      { period: "October 2026", src: "pt", channel: "FB ads", spend: "$8,500/mo", revenue: "$270,315", roi: "—", notes: "$235,315 marketing total (some existing patients also tagged FB); $460,437 practice total" },
+      { period: "Mar 13 – Nov 20, 2026", src: "ch", channel: "The Implant Engine (PPC)", spend: "$8,500/mo", revenue: "~$1,216,000", roi: "~16–17x", notes: "22.6x on sheet basis ($51.5K, assumes $4K–$6K/mo)" },
+      { period: "Mar 13 – Nov 20, 2026", src: "ch", channel: "Radio (iHeartMedia)", spend: "$8,500", revenue: "—", roi: "5.9x", notes: "ROI by Source sheet" },
+      { period: "Mar 13 – Nov 20, 2026", src: "ch", channel: "Website (Organic / Direct)", spend: "—", revenue: "—", roi: "0.94x", notes: "ROI by Source sheet" },
+      { period: "Mar 13 – Nov 20, 2026", src: "ch", channel: "TV (WRIC + WHSV)", spend: "$65,800", revenue: "$35,000", roi: "-0.47x", notes: "ROI by Source sheet" },
+    ];
+
+    const TAGS = { tie: '<span class="tag tie">TIE-reported</span>', pt: '<span class="tag pt">Practice-tracked</span>', ch: '<span class="tag ch">Channel ROI</span>' };
+
+    const maxRoi = Math.max(...ROI_DATA.map(d => d.value));
+    document.getElementById("roiChart").innerHTML = ROI_DATA.map(d => `
+        <div class="col-item">
+          <div class="col-val">${d.display}</div>
+          <div class="col-bar ${d.highlight ? "highlight" : ""}" style="height:${Math.round((d.value / maxRoi) * 140)}px"></div>
+          <div class="col-lbl">${d.label}</div>
+        </div>`).join("");
+
+    const maxRev = Math.max(...REV_DATA.map(d => Math.max(d.tie, d.pt)));
+    const fmtK = v => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "K";
+    document.getElementById("revChart").innerHTML = REV_DATA.map(d => `
+        <div class="grp">
+          <div class="grp-bars">
+            <div class="grp-pair">
+              <div class="col-val">${fmtK(d.tie)}</div>
+              <div class="grp-bar" style="height:${Math.max(8, Math.round((d.tie / maxRev) * 130))}px;background:#2B6CB0"></div>
+            </div>
+            <div class="grp-pair">
+              <div class="col-val">${fmtK(d.pt)}</div>
+              <div class="grp-bar" style="height:${Math.max(8, Math.round((d.pt / maxRev) * 130))}px;background:#38A169"></div>
+            </div>
+          </div>
+          <div class="col-lbl">${d.label}</div>
+        </div>`).join("");
+
+    document.getElementById("channelBody").innerHTML = CHANNELS.map(c => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td class="num">${c.spend}</td>
+          <td class="num">${c.rev}</td>
+          <td class="num"><span class="badge ${c.cls}">${c.roi}</span></td>
+        </tr>`).join("");
+
+    const maxSpend = Math.max(...SPEND_BARS.map(b => b.value));
+    document.getElementById("spendBars").innerHTML = SPEND_BARS.map(b => `
+        <div class="hbar-row">
+          <div class="hbar-top">
+            <span class="hbar-name">${b.label}</span>
+            <span class="hbar-amt">${b.display}</span>
+          </div>
+          <div class="hbar-track">
+            <div class="hbar-fill ${b.highlight ? "" : "muted"}" style="width:${Math.max(3, Math.round((b.value / maxSpend) * 100))}%"></div>
+          </div>
+          <div class="hbar-meta">${b.meta}</div>
+        </div>`).join("");
+
+    function roiCell(r) {
+      if (r === "—") return r;
+      const cls = r.startsWith("-") ? "neg" : (parseFloat(r.replace(/[^0-9.]/g, "")) < 2 ? "mid" : "");
+      return `<span class="badge ${cls}">${r}</span>`;
+    }
+    function renderLedger(mode) {
+      const rows = LEDGER.filter(r => mode === "all" ? true : mode === "tie" ? r.src === "tie" : r.src !== "tie");
+      document.getElementById("ledgerBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.period}</strong></td>
+          <td>${TAGS[r.src]}</td>
+          <td>${r.channel}</td>
+          <td class="num">${r.spend}</td>
+          <td class="num">${r.revenue}</td>
+          <td class="num">${roiCell(r.roi)}</td>
+          <td>${r.notes}</td>
+        </tr>`).join("");
+    }
+    renderLedger("all");
+
+    document.getElementById("filterTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      document.querySelectorAll("#filterTabs button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderLedger(btn.dataset.filter);
+    });
+  </script>
+</body>
+</html>
