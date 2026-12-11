@@ -37,6 +37,7 @@ export default function App() {
       <Route path="/content" element={<ContentLibrary />} />
       <Route path="/vendor-hub" element={<VendorHub />} />
       <Route path="/roi" element={<SpendRoi />} />
+      <Route path="/roi/:clientId" element={<SpendRoi />} />
       <Route path="/admin" element={<SuperAdmin />} />
     </Routes>
   )

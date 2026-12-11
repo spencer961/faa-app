@@ -11,7 +11,7 @@ export default function Header({ sub, back, right }) {
   return (
     <div style={{ position: 'sticky', top: 0, zIndex: 20, background: '#fff', borderBottom: '0.5px solid rgba(0,0,0,0.09)', minHeight: 58, display: 'flex', alignItems: 'center', gap: 14, padding: '10px 22px' }}>
       {backNode}
-      <h1 style={{ fontSize: 18, fontWeight: 600, color: TEXT, margin: 0, whiteSpace: 'nowrap' }}>{title}</h1>
+      <h1 style={{ fontSize: 18, fontWeight: 600, color: TEXT, margin: 0, whiteSpace: 'nowrap', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h1>
       {right && <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>{right}</div>}
     </div>
   )

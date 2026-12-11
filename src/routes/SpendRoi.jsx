@@ -1,15 +1,21 @@
 import { useState, useEffect } from 'react'
+import { Link, useParams, Navigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import { NAVY, BG, TEXT, MUTED } from '../lib/theme.js'
 import { supabase } from '../lib/supabase.js'
 import { getClientMode } from '../lib/clientMode.js'
-import { ROI_REPORTS, reportForClient } from '../lib/roiReports.js'
+import { isArchived } from '../lib/archive.js'
+import { clientColor } from '../lib/clientColor.js'
+import { reportForClient } from '../lib/roiReports.js'
 
 // ─────────────────────────────────────────────────────────────────────
-// Spend & ROI — per-client marketing spend and return, comparing what the
-// vendor reports against what the practice tracks. Data comes from
-// lib/roiReports.js (point-in-time snapshots). Respects Client Mode: when
-// the app is locked to one client, only that client's report is shown.
+// Spend & ROI — a client dashboard. /roi lists every active client as a
+// card; clicking one opens /roi/:clientId with that client's marketing spend
+// and ROI report (vendor-reported vs. practice-tracked). Reports come from
+// lib/roiReports.js (point-in-time snapshots), matched to clients by name;
+// clients without one show an empty state for now. Respects Client Mode:
+// when the app is locked to one client, /roi goes straight to that client
+// and other clients' pages are blocked.
 // ─────────────────────────────────────────────────────────────────────
 
 const BLUE = '#2B6CB0'
@@ -22,31 +28,77 @@ const TAG = {
 const fmtDate = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) } catch { return d } }
 const fmtK = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'K'
 
-export default function SpendRoi() {
-  const mode = getClientMode()
-  const [modeClient, setModeClient] = useState(null)
-  const [selId, setSelId] = useState(ROI_REPORTS[0]?.id)
-  const [filter, setFilter] = useState('all')
-
+function useClients() {
+  const [clients, setClients] = useState(null)
   useEffect(() => {
-    if (mode == null) return
-    supabase.from('clients').select('id,name').eq('id', mode).maybeSingle().then(({ data }) => setModeClient(data || { name: '' }))
-  }, [mode])
+    supabase.from('clients').select('id,name,doctor,info').order('id').then(({ data }) => setClients((data || []).map((c) => ({ ...c, info: c.info || {} }))))
+  }, [])
+  return clients
+}
 
-  const reports = mode == null ? ROI_REPORTS : modeClient ? [reportForClient(modeClient)].filter(Boolean) : []
-  const r = reports.find((x) => x.id === selId) || reports[0]
+export default function SpendRoi() {
+  const { clientId } = useParams()
+  const mode = getClientMode()
+  if (mode != null && String(clientId || '') !== String(mode)) return <Navigate to={'/roi/' + mode} replace />
+  return clientId ? <ClientRoi id={parseInt(clientId)} /> : <ClientList />
+}
 
+function ClientList() {
+  const clients = useClients()
+  const active = (clients || []).filter((c) => !isArchived(c))
+  const withReport = active.filter((c) => reportForClient(c)).length
   return (
     <div style={{ minHeight: '100vh', background: BG }}>
-      <Header sub="Spend & ROI" right={reports.length > 1 && (
-        <select value={r?.id} onChange={(e) => { setSelId(e.target.value); setFilter('all') }} style={{ height: 32, borderRadius: 8, border: '0.5px solid rgba(0,0,0,0.15)', padding: '0 10px', fontSize: 13 }}>
-          {reports.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
-        </select>
-      )} />
+      <Header sub="Spend & ROI" />
       <div style={{ maxWidth: 1120, margin: '0 auto', padding: '22px 22px 48px' }}>
-        {!r ? (
-          <div style={{ ...card, color: MUTED, fontSize: 13 }}>{mode != null && !modeClient ? 'Loading…' : 'No spend and ROI report for this client yet.'}</div>
-        ) : <Report r={r} filter={filter} setFilter={setFilter} />}
+        <p style={{ fontSize: 13, color: MUTED, margin: '0 0 14px' }}>
+          {clients == null ? 'Loading…' : active.length + ' clients · ' + withReport + ' with a report. Click a client to open its marketing spend and ROI.'}
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))', gap: 14 }}>
+          {active.map((c) => {
+            const r = reportForClient(c)
+            const k = r?.kpis?.find((x) => x.good) || r?.kpis?.[0]
+            return (
+              <Link key={c.id} to={'/roi/' + c.id} style={{ ...card, padding: '16px 18px', textDecoration: 'none', display: 'block', borderTop: '3px solid ' + clientColor(c) }}>
+                <div style={{ fontSize: 15, fontWeight: 600, color: NAVY, marginBottom: 2 }}>{c.name}</div>
+                <div style={{ fontSize: 12, color: MUTED, minHeight: 16 }}>{c.doctor || ''}</div>
+                {r ? (
+                  <div style={{ marginTop: 12 }}>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: k?.good ? '#22543D' : NAVY, lineHeight: 1.2 }}>{k?.value}</div>
+                    <div style={{ fontSize: 12, color: TEXT }}>{k?.label}</div>
+                    <div style={{ fontSize: 11.5, color: MUTED, marginTop: 8 }}>Report as of {fmtDate(r.asOf)}</div>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 12, fontSize: 12.5, color: MUTED, fontStyle: 'italic' }}>No report yet</div>
+                )}
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ClientRoi({ id }) {
+  const clients = useClients()
+  const [filter, setFilter] = useState('all')
+  const mode = getClientMode()
+  const c = (clients || []).find((x) => x.id === id)
+  const r = c ? reportForClient(c) : null
+  const back = mode == null ? <Link to="/roi" style={{ fontSize: 13, color: NAVY, textDecoration: 'none', whiteSpace: 'nowrap' }}>← All clients</Link> : null
+  return (
+    <div style={{ minHeight: '100vh', background: BG }}>
+      <Header sub={c ? c.name + ' · Spend & ROI' : 'Spend & ROI'} back={back} />
+      <div style={{ maxWidth: 1120, margin: '0 auto', padding: '22px 22px 48px' }}>
+        {clients == null ? <div style={{ ...card, color: MUTED, fontSize: 13 }}>Loading…</div>
+          : !c ? <div style={{ ...card, color: MUTED, fontSize: 13 }}>Client not found.</div>
+          : !r ? (
+            <div style={{ ...card, textAlign: 'center', padding: '48px 20px' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, color: NAVY, marginBottom: 6 }}>No spend and ROI report for {c.name} yet</div>
+              <div style={{ fontSize: 13, color: MUTED }}>Once their vendor reports and scorecard are compiled, the report will show here.</div>
+            </div>
+          ) : <Report r={r} filter={filter} setFilter={setFilter} />}
       </div>
     </div>
   )
