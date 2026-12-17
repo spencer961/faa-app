@@ -37,7 +37,7 @@ export async function loadReport(token) {
     const res = await fetch(siteUrl('reports/' + token + '.json'), { cache: 'no-cache' })
     if (!res.ok) return null
     const data = await res.json()
-    return data && Array.isArray(data.ledger) ? data : null
+    return data && Array.isArray(data.months) && Array.isArray(data.channels) ? data : null
   } catch { return null }
 }
 

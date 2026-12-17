@@ -32,7 +32,7 @@
     .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .top h2 { margin: 0; font-size: 18px; color: var(--navy); }
     .top .sub { margin: 0; color: var(--muted); font-size: 14px; }
-    .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 7px; border-radius: 2px; white-space: nowrap; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
     .card h3 { margin: 0; font-size: 16px; color: var(--navy); }
@@ -162,7 +162,7 @@
       return `<div class="row">
         <div class="h">
           <div><div class="n">${c.name}</div><div class="m">${c.vendor} · ${k(c.spend)} in, ${k(c.revenue)} back</div></div>
-          <div class="r"><div class="x">$${r.toFixed(2)}</div><span class="pill" style="background:var(${bg});color:var(${fg});font-weight:500">${label}</span></div>
+          <div class="r"><div class="x">$${r.toFixed(2)}</div><span class="pill" style="background:var(${bg});color:var(${fg})">${label}</span></div>
         </div>
         <div class="track"><div style="width:${Math.min(100, r / 14 * 100)}%;background:var(${fg})"></div></div>
       </div>`;
