@@ -154,13 +154,12 @@ function Report({ r }) {
     <>
       <div style={{ background: NAVY, color: '#fff', borderRadius: 14, padding: '20px 22px', marginBottom: 18 }}>
         <div style={{ fontSize: 22, fontWeight: 700 }}>{r.title} — Marketing results</div>
-        <div style={{ fontSize: 13, color: '#CBD5E0', marginTop: 4 }}>{r.practice} · {r.location} · As of {fmtDate(r.asOf)}</div>
+        <div style={{ fontSize: 13, color: '#CBD5E0', marginTop: 4 }}>As of {fmtDate(r.asOf)}</div>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 600, color: NAVY }}>{r.period}</div>
-          <div style={{ fontSize: 14, color: MUTED }}>What the marketing cost, and what it brought back in new patient treatment.</div>
         </div>
         <Pill x={t.ret} bold />
       </div>
