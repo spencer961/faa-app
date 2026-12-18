@@ -148,6 +148,7 @@ const Pill = ({ x, bold }) => { const [, l, bg, fg] = rating(x); return <span st
 function Report({ r }) {
   const t = totals(r)
   const [hover, setHover] = useState(null)
+  const [showMonths, setShowMonths] = useState(false)
   const max = Math.max(...r.months.map((m) => m.revenue))
   const hm = hover == null ? null : r.months[hover]
   return (
@@ -191,6 +192,36 @@ function Report({ r }) {
           <div style={{ fontSize: 13, color: MUTED, marginTop: 10, minHeight: 20 }}>
             {hm ? <><strong style={{ color: TEXT }}>{hm.label}</strong> · invested {short(hm.spend)} · brought in {short(hm.revenue)} · ${(hm.revenue / hm.spend).toFixed(2)} back per $1</> : 'Hover or tap a month for details'}
           </div>
+          <button onClick={() => setShowMonths((v) => !v)} aria-expanded={showMonths} style={{ marginTop: 14, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 6, padding: '9px 12px', font: 'inherit', fontSize: 14, fontWeight: 600, color: NAVY, cursor: 'pointer' }}>
+            <span>{showMonths ? 'Hide' : 'Show'} month by month</span>
+            <span style={{ fontSize: 12, transform: showMonths ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>▾</span>
+          </button>
+          {showMonths && (
+            <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 10, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+              <thead>
+                <tr>{['Month', 'Invested', 'Brought in', 'Per $1'].map((h, i) => <th key={h} style={{ ...mth, textAlign: i ? 'right' : 'left' }}>{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {r.months.map((m) => {
+                  const x = m.spend ? m.revenue / m.spend : 0
+                  return (
+                    <tr key={m.label}>
+                      <td style={{ ...mtd, textAlign: 'left' }}>{FULL_MONTH[m.label] || m.label}</td>
+                      <td style={mtd}>{money(m.spend)}</td>
+                      <td style={mtd}>{money(m.revenue)}</td>
+                      <td style={mtd}><strong style={{ color: NAVY }}>${x.toFixed(2)}</strong> <Pill x={x} /></td>
+                    </tr>
+                  )
+                })}
+                <tr style={{ fontWeight: 700 }}>
+                  <td style={{ ...mtot, textAlign: 'left' }}>Total</td>
+                  <td style={mtot}>{money(t.spend)}</td>
+                  <td style={mtot}>{money(t.revenue)}</td>
+                  <td style={mtot}>${t.ret.toFixed(2)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
         </div>
 
         <div style={card}>
@@ -234,6 +265,10 @@ const Stat = ({ l, v, d }) => (
 )
 const Sw = ({ c }) => <i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: c, marginRight: 6, verticalAlign: -1 }} />
 
+const FULL_MONTH = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' }
+const mth = { fontSize: 12, fontWeight: 500, color: MUTED, padding: '6px 4px', borderBottom: '1px solid #E2E8F0' }
+const mtd = { textAlign: 'right', padding: '8px 4px', borderBottom: '1px solid #E2E8F0', whiteSpace: 'nowrap' }
+const mtot = { textAlign: 'right', padding: '8px 4px', borderTop: '2px solid #E2E8F0' }
 const card = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, padding: 22, minWidth: 0 }
 const grid2 = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 20, alignItems: 'start' }
 const h3 = { margin: 0, fontSize: 16, color: NAVY, fontWeight: 600 }
